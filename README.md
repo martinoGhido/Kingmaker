@@ -1,32 +1,98 @@
-# React + TypeScript + Vite
+# ⚜ Kingmaker
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Gioco di carte a tema medievale, giocabile nel browser. Con 4 mani e 3 scarti per round devi comporre combinazioni di poker e fare abbastanza punti da superare tre round sempre più difficili.
 
-Currently, two official plugins are available:
+**▶ [Gioca online](https://martinoghido.github.io/Kingmaker/)**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+![Partita in corso: tre carte selezionate formano una doppia coppia](docs/screenshot.jpg)
 
-## React Compiler
+## Come si gioca
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Ogni round ha un **obiettivo di punti**: 300, 600 e 1000.
+- Hai **8 carte in mano**. Selezionane da 1 a 5 e scegli se:
+  - **giocarle**: la combinazione viene valutata, i punti si sommano e consumi una delle 4 mani;
+  - **scartarle**: le cambi con carte nuove senza fare punti, consumando uno dei 3 scarti.
+- Se raggiungi l'obiettivo passi al round successivo. Se finisci le mani prima, la partita è persa.
 
-## Expanding the Oxlint configuration
+**Punti = (fiches base + valore delle carte che contano) × moltiplicatore**
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+Le carte valgono il loro numero, le figure 10 e l'Asso 11. Contano solo le carte che formano la combinazione: in una coppia contano le due carte uguali, non quelle spaiate.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+| Combinazione   | Fiches | Molt. |
+| -------------- | -----: | ----: |
+| Scala colore   |    100 |    ×8 |
+| Poker          |     60 |    ×7 |
+| Full           |     40 |    ×4 |
+| Colore         |     35 |    ×4 |
+| Scala          |     30 |    ×4 |
+| Tris           |     30 |    ×3 |
+| Doppia coppia  |     20 |    ×2 |
+| Coppia         |     10 |    ×2 |
+| Carta alta     |      5 |    ×1 |
+
+## Accessibilità
+
+Il gioco si può usare interamente da tastiera e con uno screen reader:
+
+| Tasto         | Azione                            |
+| ------------- | --------------------------------- |
+| `←` `→`       | Muoversi tra le carte             |
+| `Home` `Fine` | Prima o ultima carta              |
+| `Spazio`      | Selezionare o deselezionare       |
+| `G`           | Giocare le carte selezionate      |
+| `S`           | Scartare le carte selezionate     |
+| `?`           | Aprire l'aiuto                    |
+
+- La mano usa un **roving tabindex**: con un solo `Tab` entri nella mano e ti muovi con le frecce.
+- Gli esiti delle mani e degli scarti vengono annunciati in una **live region** (`role="status"`).
+- Le carte selezionate hanno un segno di spunta oltre al colore, quindi la selezione non dipende solo dal colore.
+- Il focus non si perde mai: quando le carte cambiano o finisce il round, torna in un punto sensato.
+- Le animazioni si disattivano se il sistema ha attiva l'impostazione **riduci movimento** (`prefers-reduced-motion`).
+- Tutti i bersagli cliccabili misurano almeno 44 × 44 px.
+
+## Tecnologie
+
+- **React 19** con **TypeScript** e **Vite**
+- **Vitest** per i test unitari
+- **Oxlint** per il linting
+- CSS scritto a mano, senza librerie di componenti
+- Deploy automatico su **GitHub Pages** con GitHub Actions
+
+## Struttura
+
+La logica di gioco è separata dall'interfaccia: è fatta di funzioni pure in TypeScript, quindi si può testare senza browser.
+
+```
+src/
+├── game/
+│   ├── types.ts        Tipi: Carta, Seme, Combinazione…
+│   ├── mazzo.ts        Creazione del mazzo e mescolata (Fisher–Yates)
+│   ├── punteggio.ts    Riconoscimento delle combinazioni e calcolo dei punti
+│   ├── partita.ts      Stato della partita e reducer delle azioni
+│   ├── nomi.ts         Nomi e simboli delle carte
+│   └── *.test.ts       Test unitari
+├── components/
+│   ├── CartaView.tsx   Una carta (bottone accessibile)
+│   └── AiutoDialog.tsx Regole e scorciatoie in un <dialog> nativo
+└── App.tsx             Interfaccia, gestione del focus e scorciatoie
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Tutto lo stato della partita passa da un unico `useReducer`. Ogni azione (`toggle`, `gioca`, `scarta`, `prossimoRound`, `nuovaPartita`) è una transizione pura da uno stato al successivo.
+
+## Avvio in locale
+
+Serve Node.js 22.12 o successivo.
+
+```bash
+npm install
+npm run dev      # server di sviluppo su http://localhost:5173
+npm test         # test unitari
+npm run lint     # linting
+npm run build    # build di produzione in dist/
+```
+
+## Possibili sviluppi
+
+- Carte speciali ("consiglieri") che modificano fiches e moltiplicatori
+- Record personale salvato nel browser
+- Evidenziare nell'anteprima le carte che contano per la combinazione

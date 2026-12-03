@@ -1,6 +1,7 @@
 import type { Carta, Combinazione, Risultato, Valore } from './types';
 
-const TABELLA: Record<Combinazione, [number, number]> = {
+// [fiches base, moltiplicatore], dalla combinazione più debole alla più forte
+export const TABELLA: Record<Combinazione, [number, number]> = {
   'Carta alta': [5, 1],
   'Coppia': [10, 2],
   'Doppia coppia': [20, 2],

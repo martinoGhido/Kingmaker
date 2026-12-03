@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useRef, useState, type KeyboardEvent } from 'react';
 import { valuta } from './game/punteggio';
 import {
-  OBIETTIVI, riduci, creaStato, nuovoMazzoMescolato, type Stato,
+  MAX_SELEZIONE, OBIETTIVI, riduci, creaStato, nuovoMazzoMescolato, type Stato,
 } from './game/partita';
 import { CartaView } from './components/CartaView';
 import { AiutoDialog } from './components/AiutoDialog';
@@ -43,6 +43,17 @@ export default function App() {
   const puoGiocare = inCorso && stato.selezionate.length > 0 && !occupato;
   const puoScartare = puoGiocare && stato.scartiRimasti > 0;
   const obiettivo = OBIETTIVI[stato.round];
+
+  function toggle(id: string) {
+    if (occupato || !inCorso) return;
+    const giaScelta = stato.selezionate.includes(id);
+    if (!giaScelta && stato.selezionate.length >= MAX_SELEZIONE) {
+      setAvviso(`Puoi selezionare al massimo ${MAX_SELEZIONE} carte.`);
+      return;
+    }
+    setAvviso('');
+    dispatch({ tipo: 'toggle', id });
+  }
 
   function gioca() {
     if (!puoGiocare) return;
@@ -156,7 +167,7 @@ export default function App() {
               selezionata={stato.selezionate.includes(carta.id)}
               inUscita={inUscita.includes(carta.id)}
               tabIndex={i === indiceAttivo ? 0 : -1}
-              onToggle={() => { if (!occupato) dispatch({ tipo: 'toggle', id: carta.id }); }}
+              onToggle={() => toggle(carta.id)}
               onFocus={() => setFocusIndex(i)}
               registraRef={el => { cartaRefs.current[i] = el; }}
             />

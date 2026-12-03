@@ -180,6 +180,11 @@ dialog {
 }
 dialog::backdrop { background: rgb(0 0 0 / 0.7); }
 dialog h2 { margin-top: 0; font-family: Cinzel, 'Palatino Linotype', Georgia, serif; color: var(--rosso); }
+dialog h3 { margin: 1rem 0 0.25rem; color: var(--rosso); }
+dialog p { margin: 0.5rem 0; line-height: 1.4; }
+dialog tbody th { font-weight: normal; }
+dialog { max-height: 90vh; overflow-y: auto; }
+dialog:focus { outline: none; }
 dialog table { width: 100%; margin-bottom: 1rem; border-collapse: collapse; }
 dialog th, dialog td { padding: 0.4rem 0.5rem; text-align: left; border-bottom: 1px solid #b89a63; }
 dialog button:focus-visible { outline-color: var(--rosso); }
